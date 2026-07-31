@@ -20,6 +20,8 @@ def test_upload_valid_csv():
     assert response.status_code == 200
     assert response.json()["filename"] == "test.csv"
     assert response.json()["status"] == "uploaded successfully"
+    assert "upload_id" in response.json()
+    assert response.json()["size_bytes"] == len(file_content)
 
 
 def test_upload_invalid_extension():
