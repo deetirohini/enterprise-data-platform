@@ -1,8 +1,34 @@
-from  fastapi import FastAPI
+from  fastapi import FastAPI, UploadFile, HTTPException
+import os
 
-uday = FastAPI()
+app = FastAPI()
 
-@uday.get("/")
+@app.get("/")
 
 def read_root():
-	return {"Do you think it works ?"}
+    return {"message": "Hello, Rohin! Your API is alive."}
+UPLOAD_DIR = "uploads"
+ALLOWED_EXTENSIONS = {".csv",".json", ".xlsx", ".xls"}
+
+@app.post("/upload")
+async def upload_file(file: UploadFile):
+    file_extension = os.path.splitext(file.filename)[1].lower()
+
+    if file_extension not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+                status_code=400,
+                detail=f"File type '{file_extension}' not allowed. use CSV, JSON, OR EXCEL."
+        )
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    file_path = os.path.join(UPLOAD_DIR, file.filename)
+    with open(file_path, "wb") as f:
+        content = await file.read()
+        f.write(content)
+
+    return {
+        "filename": file.filename,
+        "status": "uploaded successfully",
+        "saved_to": file_path
+    } 
+
+
